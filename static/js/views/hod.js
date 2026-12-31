@@ -222,6 +222,9 @@ const HodView = {
             <td>${loginStatusBadge}</td>
             <td>
               <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                ${!isPending && s.prn_no ? `<button class="btn btn-secondary btn-sm" data-student="${escapeHtml(String(s.id))}" data-prn="${escapeHtml(s.prn_no)}" onclick="HodView.openPrnEditor(this)">
+                  <i class="fa-solid fa-pen"></i> Edit PRN
+                </button>` : ''}
                 <button class="btn btn-secondary btn-sm" onclick="HodView.directResetPassword('${s.id}', '${safeName}')" title="Reset Student Password">
                   <i class="fa-solid fa-key"></i> Reset
                 </button>
@@ -453,6 +456,29 @@ const HodView = {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-edit-prn">
+          <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-prn-title" style="max-width: 440px;">
+            <div class="modal-header">
+              <h3 id="edit-prn-title">Edit student PRN</h3>
+              <button class="modal-close" aria-label="Close" onclick="closeModal('modal-edit-prn')">&times;</button>
+            </div>
+            <form id="form-edit-prn" onsubmit="HodView.savePrn(event)">
+              <p id="edit-prn-student" style="margin-bottom: 1rem;"></p>
+              <div class="form-group">
+                <label for="edit-prn-value">New PRN</label>
+                <input id="edit-prn-value" class="form-control" required minlength="3" maxlength="48" pattern="[A-Za-z0-9_\\-]{3,48}" autocomplete="off" style="text-transform: uppercase;">
+                <small>Use 3–48 letters, numbers, hyphens or underscores.</small>
+              </div>
+              <p>Linked records will update. The student will need to sign in again.</p>
+              <p role="alert" id="edit-prn-error" style="color: var(--accent-rose);"></p>
+              <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-prn')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save PRN</button>
+              </div>
+            </form>
           </div>
         </div>
 
@@ -713,6 +739,49 @@ const HodView = {
     } catch (err) {
       Toast.error((err && err.message) || 'Reset failed.');
     }
+  },
+
+  openPrnEditor(button) {
+    const form = document.getElementById('form-edit-prn');
+    const {student, prn} = button.dataset;
+    const row = getLocalDB().students.find(s => String(s.id) === student && s.prn_no === prn);
+    if (!row) return Toast.error('Student details changed. Refresh the roster.');
+    Object.assign(form.dataset, {student, prn});
+    document.getElementById('edit-prn-student').textContent = row.name + ' · Current PRN ' + prn;
+    document.getElementById('edit-prn-error').textContent = '';
+    const input = document.getElementById('edit-prn-value');
+    input.value = prn;
+    openModal('modal-edit-prn');
+    input.focus();
+    input.select();
+  },
+
+  async savePrn(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const {student, prn} = form.dataset;
+    const next = document.getElementById('edit-prn-value').value.trim().toUpperCase();
+    const error = document.getElementById('edit-prn-error');
+    if (next === prn) {
+      error.textContent = 'Enter a different PRN.';
+      return;
+    }
+    const submit = form.querySelector('[type=submit]');
+    submit.disabled = true;
+    error.textContent = '';
+    try {
+      await saveRecord('activated_students', student, 'PATCH', {expected_prn: prn, prn_no: next});
+    } catch (err) {
+      error.textContent = err.message || 'Could not save the PRN.';
+      return;
+    } finally {
+      submit.disabled = false;
+    }
+    if (!form.isConnected) return;
+    closeModal('modal-edit-prn');
+    Toast.success('PRN updated to ' + next);
+    const html = await HodView.renderStudents();
+    if (form.isConnected) document.getElementById('view-container').innerHTML = html;
   },
 
   async directResetPassword(studentId, name) {

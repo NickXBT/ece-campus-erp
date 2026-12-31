@@ -45,12 +45,20 @@ def requests():
 
 def submit(item):
     with transaction() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext('erp.activated_students'))")
+        cur.execute("""SELECT 1 FROM erp.activated_students WHERE source_key=%s
+                       AND prn=%s AND lower(payload->>'email')=lower(%s)""",
+                    (str(item["student_id"]),item["prn_no"],item["student_email"]))
+        if not cur.fetchone():
+            return False
         cur.execute("insert into erp.password_requests(source_key,payload) values (%s,%s::jsonb)",
                     (str(item["id"]),json.dumps(item)))
+        return True
 
 def decide(key,approve):
     import re
     with transaction() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext('erp.activated_students'))")
         cur.execute("select payload from erp.password_requests where source_key=%s for update",(key,))
         row=cur.fetchone()
         if not row or row[0].get("status")!="PENDING":

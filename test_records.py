@@ -22,6 +22,22 @@ class Tests(TestCase):
         self.cur=trx.start().return_value.__enter__.return_value
         self.cur.fetchone.return_value=(dict(P),)
 
+    def test_edit_prn(self):
+        data = dict(expected_prn="PRN1", prn_no=" new-23 ")
+        for role in (S,T):
+            with self.assertRaises(r.RequestError) as err:
+                r.change(role,"activated_students","1","PATCH",data)
+            self.assertEqual(err.exception.status,403)
+        for bad,status in [({"prn_no":" "},400),({"expected_prn":"OLD"},409),({},409)]:
+            with self.assertRaises(r.RequestError) as err:
+                r.change(H,"activated_students","1","PATCH",dict(data,**bad))
+            self.assertEqual(err.exception.status,status)
+        self.cur.fetchone.side_effect=[(dict(P,password_hash="private"),),None]
+        saved=r.change(H,"activated_students","1","PATCH",data)
+        self.assertEqual(saved["prn_no"],"NEW-23")
+        self.assertNotIn("password_hash",saved)
+        self.assertEqual(saved["user_id"],P["user_id"])
+
     def test_scoped(self):
         self.cur.__iter__.return_value=[
             ("activated_students","1",dict(P,password_hash="secret")),

@@ -477,7 +477,9 @@ class handler(BaseHTTPRequestHandler):
                     "status": "PENDING",
                     "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 }
-                erp_store.submit(new_req)
+                if not erp_store.submit(new_req):
+                    self._send_json(409, {"success": False, "message": "Student details changed. Check your PRN and email."})
+                    return
                 self._send_json(200, {"success": True, "message": "Password reset request submitted successfully to HOD!"})
                 return
 

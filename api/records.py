@@ -171,7 +171,6 @@ def check_file(value):
 
 
 def certificate(cur, session, profile, key, method, data):
-    lock(cur, "certificates")
     old = fetch(cur, "certificates", key)
     if profile:
         if old is not None:
@@ -251,6 +250,53 @@ def registration(data):
     return clean
 
 
+def edit_prn(cur, key, old, data):
+    # Called under the same transaction lock as registration and approvals.
+    require(set(data) == {"prn_no", "expected_prn"}, 400, "Include only the current and new PRN.")
+    previous = old["prn_no"]
+    require(previous == data["expected_prn"], 409, "This PRN changed. Refresh the roster and retry.")
+    raw = data["prn_no"]
+    require(isinstance(raw, str) and re.fullmatch(r"[A-Za-z0-9_-]{3,48}", raw.strip()),
+            400, "Use 3–48 letters, numbers, hyphens or underscores.")
+    new = raw.strip().upper()
+    if previous == new:
+        return redacted(old)
+    lock(cur, "assignments")
+    lock(cur, "certificates")
+    cur.execute("""SELECT 1 FROM erp.activated_students WHERE upper(prn)=%s AND source_key<>%s
+                   UNION ALL SELECT 1 FROM erp.pending_students WHERE upper(prn)=%s
+                   UNION ALL SELECT 1 FROM erp.hod_students WHERE source_key=%s OR prn=%s
+                   UNION ALL SELECT 1 FROM erp.certificates WHERE prn=%s
+                   UNION ALL SELECT 1 FROM erp.certificates_meta WHERE prn=%s
+                   UNION ALL SELECT 1 FROM erp.assignment_submissions WHERE prn=%s
+                   UNION ALL SELECT 1 FROM erp.password_requests WHERE prn=%s LIMIT 1""",
+                (new, key) + (new,) * 7)
+    require(not cur.fetchone(), 409, "That PRN is already linked to another record.")
+    cur.execute("INSERT INTO erp.student_refs(prn) VALUES(%s) ON CONFLICT DO NOTHING", (new,))
+    # The prn columns are generated from JSON. Keep student IDs and file contents intact.
+    for table in ("certificates", "certificates_meta", "password_requests"):
+        cur.execute(f"""UPDATE erp.{table} SET
+                     payload=payload || jsonb_build_object('prn_no',%s::text), changed_at=now()
+                     WHERE prn=%s""", (new, previous))
+    cur.execute("""SELECT source_key,payload FROM erp.assignment_submissions
+                   WHERE prn=%s FOR UPDATE""", (previous,))
+    for sub_key, item in cur.fetchall():
+        item["student_prn"] = new
+        if sub_key == f"sub_{item['assignment_id']}_{previous}":
+            target = key_of(f"sub_{item['assignment_id']}_{new}")
+            require(fetch(cur, "assignment_submissions", target) is None, 409, "Submission ID conflict.")
+            put(cur, "assignment_submissions", sub_key, None)
+            sub_key = item["id"] = target
+        put(cur, "assignment_submissions", sub_key, item)
+    old.update(prn_no=new, sessions_invalid_before=int(time.time())+1)
+    if old.get("username") == previous:
+        old["username"] = new
+    put(cur, "activated_students", key, old)
+    put(cur, "hod_students", previous, None)
+    put(cur, "hod_students", new, redacted(old))
+    return redacted(old)
+
+
 def student(cur,node,key,method,data,session):
     lock(cur, "activated_students")
     if node == "activated_students":
@@ -268,6 +314,9 @@ def student(cur,node,key,method,data,session):
             cur.execute("UPDATE erp.nodes SET source_length=%s WHERE name='deleted_student_ids'",(index+1,))
             return None
         require(method=="PATCH")
+        if "prn_no" in data or "expected_prn" in data:
+            require(session["role"] == "HOD")
+            return edit_prn(cur, key, old, data)
         if own and (data.get("new_password") or data.get("email",old.get("email")) != old.get("email")):
             confirmed(data,old)
         if data.get("new_password"):
@@ -425,6 +474,7 @@ def change(session,node,key,method,data):
     require(key and isinstance(data,dict),400,"A record key and object are required")
     with transaction() as cur:
         if node=="certificates":
+            lock(cur,"certificates")
             return certificate(cur,session,current(cur,session),key,method,data)
         if node=="teachers":
             return teacher(cur,session,key,method,data)

@@ -16,20 +16,20 @@ class Tests(unittest.TestCase):
     def test_replay(self):
         self.item["status"]="APPROVED"
         self.assertFalse(store.decide("1",True))
-        self.assertEqual(self.cur.execute.call_count,1)
+        self.assertEqual(self.cur.execute.call_count,2)
     def test_mismatch(self):
         self.cur.rowcount=0
         self.assertFalse(store.decide("1",True))
-        self.assertEqual(self.cur.execute.call_count,2)
+        self.assertEqual(self.cur.execute.call_count,3)
     def test_legacy(self):
         self.item["requested_password_hash"]="invalid"
         self.assertFalse(store.decide("1",True))
     def test_approve(self):
         self.assertTrue(store.decide("1",True))
-        self.assertEqual(self.cur.execute.call_count,3)
+        self.assertEqual(self.cur.execute.call_count,4)
     def test_reject(self):
         self.assertTrue(store.decide("1",False))
-        self.assertEqual(self.cur.execute.call_count,2)
+        self.assertEqual(self.cur.execute.call_count,3)
     def test_login(self):
         store.credentials()
         self.cur.execute.assert_called_once()
