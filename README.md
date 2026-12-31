@@ -1,30 +1,64 @@
 # ECE Campus ERP
 
-[Open the live portal](https://ece-campus-erp-8qn9.vercel.app/) · [Check database readiness](https://ece-campus-erp-8qn9.vercel.app/api/ready)
+**Department of Electronics & Computer Engineering**<br>
+Nutan Maharashtra Institute of Engineering & Technology (NMIET)
 
-ECE Campus ERP helps students and faculty at NMIET manage attendance credits, certificate reviews and class timetables across Divisions A and B.
+[Open the portal](https://ece-campus-erp-8qn9.vercel.app/) · [Mobile screens](#mobile-access) · [Developer guide](#developer-guide)
 
-## Portal screenshots
+Students in Divisions A and B can submit activity certificates and track attendance credit. Faculty can review each submission against the class timetable and select the lectures it covers.
 
 ![Desktop sign-in with the HOD and faculty portal selected and the password hint masked](docs/screenshots/sign-in.png)
 
-| Student registration on mobile | Password change on mobile |
+## Choose your sign-in section
+
+| Who you are | Where to start | What you can do |
+| --- | --- | --- |
+| Student | Select **Division A** or **Division B** to match your registration. | View your timetable, upload certificates and check approval status. |
+| Faculty member | Select **HOD & Faculty Portal**. | Review certificates, select eligible lectures and check attendance reports. |
+| Head of Department | Select **HOD & Faculty Portal** with your HOD account. | Manage student and faculty records, review reports and handle password requests. |
+
+## Mobile access
+
+New students can register with their PRN, roll number, division and lab batch. If you forget your password, choose **Forgot Password?** on the sign-in page. The portal sends your request to the HOD for review.
+
+| Student registration | Password change request |
 | :---: | :---: |
 | <img src="docs/screenshots/register.png" width="280" alt="Student registration with division and lab batch selection"> | <img src="docs/screenshots/forgot.png" width="280" alt="Password change request for HOD approval"> |
 
-## Project layout
+## Developer guide
 
-| Directory | Purpose |
+Vercel serves the HTML, CSS and JavaScript frontend and routes API requests to a Python backend. The backend connects to Supabase Postgres through a private database role. Active tabs check for updates every 2.5 seconds and use ETags to avoid downloading unchanged records.
+
+| Component | Source |
 | --- | --- |
-| [static](static/) | Browser views, styles and API client |
-| [api](api/) | Python handlers for authentication, role checks and Supabase Postgres queries |
+| Pages and styling | [Role-specific views](static/js/views/) · [Stylesheets](static/css/) |
+| Browser requests | [API client](static/js/api.js) |
+| Python API | [Request handler](api/sync.py) · [Record permissions](api/records.py) |
+| Authentication | [Password verification and eight-hour JWT sessions](api/auth_handler.py) |
+| Database | [Connection pooling and queries](api/erp_store.py) |
 
-This branch contains the Vercel release. Legacy Firebase clients, account rosters, database dumps and operator credentials are excluded from this branch snapshot.
+### Configure the backend
 
-## Runtime
+Use an existing private `erp` schema. Set both variables in the server environment and keep their values out of browser code and Git.
 
-Use the existing private ERP schema. Configure ERP_DATABASE_URL with a server-only connection to the Supabase transaction pooler and SESSION_SECRET with a random secret of at least 32 bytes. Never expose either variable in client code. The public Supabase CA in api/supabase.crt supports verified TLS. The API uses the private erp_app role, connection pooling and eight-hour signed JWTs with live account checks. Active browser tabs revalidate data every 2.5 seconds using ETags.
+| Variable | Required value |
+| --- | --- |
+| `ERP_DATABASE_URL` | Supabase transaction pooler connection string for the private `erp_app` role |
+| `SESSION_SECRET` | A random signing secret of at least 32 bytes |
 
-## Verification
+Keep [the Supabase CA certificate](api/supabase.crt) in the deployment for TLS verification. The API checks the current account when validating a session.
 
-Install requirements.txt in an isolated Python environment. Run python -m unittest discover and node test_client.cjs . from the project root. Check /api/ready for database availability and /api/auth/me for a 401 when signed out. Check role-specific workflows in a protected environment before future promotions. The one-time upgrade.py targets the original import only and must never run during server startup.
+### Verify a release
+
+From the repository root, activate a Python virtual environment and run the following commands with Python and Node.js installed.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover
+node test_client.cjs .
+```
+
+Before deployment, test each role in a protected environment. After deployment, check that [database readiness](https://ece-campus-erp-8qn9.vercel.app/api/ready) returns `{"ready": true}` and that a signed-out request to `/api/auth/me` returns HTTP `401`.
+
+> **Migration note**<br>
+> The original import used `upgrade.py` once. Never run it during application startup or routine deployments.
