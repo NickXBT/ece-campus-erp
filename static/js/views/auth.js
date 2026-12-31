@@ -942,20 +942,10 @@ const AuthView = {
 
       let isApproved = (student && student.status === 'APPROVED') || (userInDb && userInDb.status === 'APPROVED');
 
-      // Direct Cloud Key & Firebase Check as fallback
+      // Direct server sync check as fallback
       if (!isApproved && currentEmail) {
         try {
-          const safeEmailKey = currentEmail.replace(/@/g, '_at_').replace(/[^a-zA-Z0-9_]/g, '_');
-          const [cloudAppr, fbAppr] = await Promise.all([
-            fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${CLOUD_DB_KEY}/appr_${safeEmailKey}`).then(r => r.text()).catch(() => ''),
-            fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/student_approvals/${safeEmailKey}.json`).then(r => r.json()).catch(() => null)
-          ]);
-          if ((cloudAppr || '').includes('APPROVED') || (fbAppr && fbAppr.status === 'APPROVED')) {
-            isApproved = true;
-            if (student) { student.status = 'APPROVED'; student.is_activated = true; }
-            if (userInDb) { userInDb.status = 'APPROVED'; userInDb.is_activated = true; }
-            saveLocalDB(db);
-          }
+          if (typeof fetchCloudDB === 'function') await fetchCloudDB(true);
         } catch(e) {}
       }
 
@@ -1014,21 +1004,6 @@ const AuthView = {
 
         let isApproved = (st && st.status === 'APPROVED') || (us && us.status === 'APPROVED');
 
-        if (!isApproved && cEmail) {
-          try {
-            const safeEmailKey = cEmail.replace(/@/g, '_at_').replace(/[^a-zA-Z0-9_]/g, '_');
-            const [cloudAppr, fbAppr] = await Promise.all([
-              fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${CLOUD_DB_KEY}/appr_${safeEmailKey}`).then(r => r.text()).catch(() => ''),
-              fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/student_approvals/${safeEmailKey}.json`).then(r => r.json()).catch(() => null)
-            ]);
-            if ((cloudAppr || '').includes('APPROVED') || (fbAppr && fbAppr.status === 'APPROVED')) {
-              isApproved = true;
-              if (st) { st.status = 'APPROVED'; st.is_activated = true; }
-              if (us) { us.status = 'APPROVED'; us.is_activated = true; }
-              saveLocalDB(db);
-            }
-          } catch(e) {}
-        }
 
         if (isApproved) {
           clearInterval(window.pendingApprovalTimer);

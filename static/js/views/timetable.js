@@ -79,7 +79,7 @@ const Timetable = {
 
       // Helper to render card HTML matching official timetable image
       const renderCard = (e) => {
-        const batchTag = e.batch_name ? `<span class="tt-batch-tag">${e.batch_name}</span> ` : '';
+        const batchTag = e.batch_name ? `<span class="tt-batch-tag">${escapeHtml(e.batch_name)}</span> ` : '';
         const isHighlight = (e.subject_code && (e.subject_code.includes('PP') || e.subject_code.includes('TUT'))) ? 'highlight-yellow' : '';
         const roomStr = e.room_no || e.room || '';
         const roomTag = roomStr ? `<div class="tt-meta"><span><i class="fa-solid fa-location-dot" style="font-size: 0.68rem; margin-right: 0.25rem;"></i>${roomStr}</span></div>` : '';
@@ -112,13 +112,13 @@ const Timetable = {
           const dayTd = isFirstDivRow ? `<td rowspan="${targetDivisions.length}" class="day-header-cell">${dayShort}</td>` : '';
           
           // Division Cell
-          const divTd = `<td class="div-header-cell">${div.name}</td>`;
+          const divTd = `<td class="div-header-cell">${escapeHtml(div.name)}</td>`;
 
           // Slot Cells
           const slotTds = timeSlots.map((slot) => {
             if (slot.is_break === 1) {
               if (dayIndex === 0 && divIdx === 0) {
-                return `<td rowspan="${rowSpanTotal}" class="cell-break">${slot.name}</td>`;
+                return `<td rowspan="${rowSpanTotal}" class="cell-break">${escapeHtml(slot.name)}</td>`;
               } else {
                 return '';
               }
@@ -189,10 +189,10 @@ const Timetable = {
       const teacherDivTabsHtml = readOnly ? '' : `
         <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; background: #f1f5f9; padding: 0.4rem; border-radius: var(--radius-full); width: fit-content; border: 1px solid var(--border-color);">
           <button class="btn btn-sm ${this.activeDivisionFilter === 'DIV_A' ? 'btn-primary' : 'btn-secondary'}" onclick="Timetable.switchDivisionFilter('DIV_A')">
-            <i class="fa-solid fa-pen-to-square"></i> Edit Div A Timetable (${divA.name})
+            <i class="fa-solid fa-pen-to-square"></i> Edit Div A Timetable (${escapeHtml(divA.name)})
           </button>
           <button class="btn btn-sm ${this.activeDivisionFilter === 'DIV_B' ? 'btn-primary' : 'btn-secondary'}" onclick="Timetable.switchDivisionFilter('DIV_B')">
-            <i class="fa-solid fa-pen-to-square"></i> Edit Div B Timetable (${divB.name})
+            <i class="fa-solid fa-pen-to-square"></i> Edit Div B Timetable (${escapeHtml(divB.name)})
           </button>
           <button class="btn btn-sm ${this.activeDivisionFilter === 'ALL' ? 'btn-primary' : 'btn-secondary'}" onclick="Timetable.switchDivisionFilter('ALL')">
             <i class="fa-solid fa-table-cells"></i> Combined View (Div A & B)
@@ -346,7 +346,7 @@ const Timetable = {
         </div>
       `;
     } catch (err) {
-      return `<div class="dashboard-container"><p style="color: var(--accent-rose);">Failed to load timetable: ${err.message}</p></div>`;
+      return `<div class="dashboard-container"><p style="color: var(--accent-rose);">Failed to load timetable: ${escapeHtml(err.message)}</p></div>`;
     }
   },
 
@@ -433,16 +433,16 @@ const Timetable = {
     ).join('');
 
     document.getElementById('tt-subject').innerHTML = `<option value="">Select Subject</option>` + (this.meta.subjects || []).map(s => 
-      `<option value="${s.id}">${s.name} (${s.code})</option>`
+      `<option value="${s.id}">${escapeHtml(s.name)} (${s.code})</option>`
     ).join('');
 
     const divBatches = (this.meta.batches || []).filter(b => b.division_id == divId);
     document.getElementById('tt-batch').innerHTML = `<option value="">All Division (Whole Class)</option>` + divBatches.map(b => 
-      `<option value="${b.id}">Batch ${b.name}</option>`
+      `<option value="${b.id}">Batch ${escapeHtml(b.name)}</option>`
     ).join('');
 
     document.getElementById('tt-teacher').innerHTML = `<option value="">Select Teacher</option>` + (this.meta.teachers || []).map(t => 
-      `<option value="${t.id}">${t.name}</option>`
+      `<option value="${t.id}">${escapeHtml(t.name)}</option>`
     ).join('');
   },
 
