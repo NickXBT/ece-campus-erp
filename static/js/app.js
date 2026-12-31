@@ -242,9 +242,6 @@ const App = {
 
   async init() {
     this.startFirstLoadAnimation();
-    if (typeof initFirebaseRealtimeListeners === 'function') {
-      try { initFirebaseRealtimeListeners(); } catch(e) {}
-    }
     window.addEventListener('hashchange', () => {
       this.closeMobileMenu();
       this.handleRoute();
@@ -264,10 +261,14 @@ const App = {
     this.lastPendingCertCount = -1;
     this.lastPendingPassCount = -1;
 
-    // Realtime WebSockets push updates instantly (<50ms). Heartbeat runs every 45s as a quiet backup.
+    // Revalidate the role-scoped snapshot while the tab is visible.
     this.pollingTimer = setInterval(async () => {
-      if (typeof fetchCloudDB === 'function') {
+      if (document.hidden || !this.currentUser) return;
+      try {
         await fetchCloudDB(false);
+      } catch {
+        if (!erpToken()) this.logout();
+        return;
       }
 
       if (this.currentUser && (this.currentUser.role === 'HOD' || this.currentUser.role === 'TEACHER')) {
@@ -604,8 +605,8 @@ const App = {
             <div style="padding: 0.85rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #fffbeb; border-radius: var(--radius-md); margin-bottom: 0.5rem;">
               <div>
                 <strong style="color: #b45309;"><i class="fa-solid fa-user-clock" style="color: #d97706;"></i> New Student Registration Signup</strong>
-                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${s.name} (${s.division_name || 'ECE'} — Roll: ${s.roll_no || 'N/A'}, PRN: ${s.prn_no || 'N/A'})</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">${s.email}</div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${escapeHtml(s.name)} (${escapeHtml(s.division_name || 'ECE')} — Roll: ${escapeHtml(s.roll_no || 'N/A')}, PRN: ${escapeHtml(s.prn_no || 'N/A')})</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(s.email)}</div>
               </div>
               <button class="btn btn-success btn-sm" onclick="closeModal('modal-file-preview'); window.location.hash='#/hod/students';" style="white-space: nowrap; font-weight: 700; background: #16a34a; border-color: #16a34a;">
                 Review Signup <i class="fa-solid fa-arrow-right"></i>
@@ -619,7 +620,7 @@ const App = {
             <div style="padding: 0.85rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border-radius: var(--radius-md); margin-bottom: 0.5rem;">
               <div>
                 <strong style="color: #1d4ed8;"><i class="fa-solid fa-file-contract" style="color: #2563eb;"></i> Certificate Submitted for Review</strong>
-                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${c.title} — ${c.student_name || 'Student'}</div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${escapeHtml(c.title)} — ${escapeHtml(c.student_name || 'Student')}</div>
                 <div style="font-size: 0.8rem; color: var(--text-muted);">Submitted on ${c.created_at || c.certificate_date}</div>
               </div>
               <button class="btn btn-primary btn-sm" onclick="closeModal('modal-file-preview'); window.location.hash='#/hod/approvals';" style="white-space: nowrap; font-weight: 700;">
@@ -634,7 +635,7 @@ const App = {
             <div style="padding: 0.85rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #fef2f2; border-radius: var(--radius-md); margin-bottom: 0.5rem;">
               <div>
                 <strong style="color: #b91c1c;"><i class="fa-solid fa-key" style="color: #dc2626;"></i> Password Reset Request</strong>
-                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${r.student_name || 'Student'} (${r.email})</div>
+                <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem;">${escapeHtml(r.student_name || 'Student')} (${escapeHtml(r.email)})</div>
                 <div style="font-size: 0.8rem; color: var(--text-muted);">Requested: ${r.created_at || 'Recently'}</div>
               </div>
               <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-file-preview'); window.location.hash='#/hod/password-approvals';" style="white-space: nowrap; font-weight: 700;">
@@ -655,7 +656,7 @@ const App = {
 
         const certsHtml = userCerts.map(c => `
           <div style="padding: 0.75rem; border-bottom: 1px solid var(--border-color); font-size: 0.85rem;">
-            <strong style="color: var(--primary);">${c.title}</strong> — <span class="badge-status status-${c.status}">${c.status}</span>
+            <strong style="color: var(--primary);">${escapeHtml(c.title)}</strong> — <span class="badge-status status-${c.status}">${c.status}</span>
             <p style="color: var(--text-muted); margin-top: 0.2rem;">Submitted on ${c.certificate_date || 'Date'}</p>
           </div>
         `).join('') || '<p style="color: var(--text-muted); font-size: 0.85rem;">No certificate submissions yet.</p>';
@@ -1037,7 +1038,8 @@ const App = {
     if (hodPinGroup) {
       hodPinGroup.style.display = isHod ? 'block' : 'none';
       if (elHodPin) {
-        elHodPin.value = db.hod_pin || '1234';
+        elHodPin.value = '';
+        elHodPin.placeholder = 'Enter new PIN (leave blank to keep current)';
       }
     }
 
@@ -1067,114 +1069,17 @@ const App = {
       const student = typeof findCurrentStudent === 'function' ? findCurrentStudent(db, user) : null;
       const newName = isStudent ? (user.name || (student ? student.name : '')) : document.getElementById('edit-profile-name').value.trim();
 
-      if (user.role === 'HOD' || user.role === 'TEACHER') {
-        const elHodPin = document.getElementById('edit-profile-hod-pin');
-        if (isHod && elHodPin && elHodPin.value.trim()) {
-          db.hod_pin = elHodPin.value.trim();
-        }
-        // Update teacher record in db.teachers
-        (db.teachers || []).forEach(t => {
-          if (t.user_id == user.id || (isHod && t.teacher_id_code === 'HOD101') || (t.email && t.email.toLowerCase() === user.email.toLowerCase())) {
-            if (newEmail) t.email = newEmail;
-            if (newName && !isStudent) t.name = newName;
-          }
-        });
-      }
-
-      const dbUser = (db.users || []).find(u => (u.id && user.id && u.id == user.id) || (u.email && u.email.trim().toLowerCase() === user.email.trim().toLowerCase()) || (user.prn_no && u.prn_no && u.prn_no.toUpperCase() === user.prn_no.toUpperCase()));
-
-      if (dbUser) {
-        if (!isStudent && newName) dbUser.name = newName;
-        dbUser.email = newEmail;
-        if (newPassword && newPassword.trim()) {
-          dbUser.password_hash = newPassword.trim();
-          dbUser.is_activated = true;
-          dbUser.must_change_credentials = false;
-        }
-      }
-
-      if (!isStudent && newName) user.name = newName;
+      const teacher = db.teachers.find(t => t.user_id == user.id || (isHod && t.teacher_id_code === 'HOD101'));
+      const key = isStudent ? student?.id : teacher?.teacher_id_code;
+      if (!key) throw new Error('Profile not found.');
+      await saveRecord(isStudent ? 'activated_students' : 'teachers',key,'PATCH',{
+        name:newName,email:newEmail !== user.email ? newEmail : undefined,
+        new_password:newPassword.trim() || undefined
+      });
       user.email = newEmail;
-      if (newPassword && newPassword.trim()) {
-        user.password_hash = newPassword.trim();
-        user.is_activated = true;
-        user.must_change_credentials = false;
-      }
-
-      if (student) {
-        if (!isStudent && newName) student.name = newName;
-        student.email = newEmail;
-        if (newPassword && newPassword.trim()) {
-          student.password_hash = newPassword.trim();
-          student.is_activated = true;
-          student.must_change_credentials = false;
-        }
-
-        if (!isStudent) {
-          const newRoll = document.getElementById('edit-profile-roll').value.trim();
-          const newPrn = document.getElementById('edit-profile-prn').value.trim();
-          const newDivId = parseInt(document.getElementById('edit-profile-div').value) || 1;
-          const newBatchId = parseInt(document.getElementById('edit-profile-batch').value) || 1;
-
-          if (newRoll) student.roll_no = newRoll;
-          if (newPrn) student.prn_no = newPrn;
-          student.division_id = newDivId;
-          student.division_name = newDivId === 2 ? 'SE(ECE)-B' : 'SE(ECE)-A';
-          student.batch_id = newBatchId;
-          student.batch_name = newBatchId == 1 ? 'A1' : newBatchId == 2 ? 'A2' : newBatchId == 3 ? 'A3' : newBatchId == 4 ? 'B1' : newBatchId == 5 ? 'B2' : 'B3';
-        }
-      }
-
-      if (typeof saveLocalDB === 'function') saveLocalDB(db);
-      if (typeof setSessionUser === 'function') setSessionUser(user);
-      this.currentUser = user;
-      window.currentUser = user;
-
-      // Realtime Firebase RTDB Sync for Profile Updates
-      try {
-        if (user.role === 'HOD' || user.role === 'TEACHER') {
-          const matchedT = (db.teachers || []).find(t => 
-            t.user_id == user.id || 
-            (isHod && t.teacher_id_code === 'HOD101') || 
-            (t.email && t.email.toLowerCase() === newEmail.toLowerCase())
-          );
-          const tCode = (matchedT && matchedT.teacher_id_code) || user.username || (isHod ? 'HOD101' : String(user.id));
-          const safeKey = tCode.replace(/[.#$\[\]]/g, '_');
-          
-          fetch('https://ece-campus-erp-default-rtdb.firebaseio.com/teachers/' + safeKey + '.json', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: newName, email: newEmail })
-          }).catch(() => {});
-
-// Secure: faculty_credentials write bypassed
-        } else if (student) {
-          const sPrn = (student.prn_no || `STU_${student.id}`).replace(/[.#$\[\]]/g, '_');
-          const studentPatch = {
-            name: student.name,
-            email: student.email,
-            prn_no: student.prn_no,
-            roll_no: student.roll_no,
-            division_name: student.division_name,
-            batch_name: student.batch_name,
-            is_activated: true,
-            status: 'APPROVED',
-            ...(newPassword && newPassword.trim() ? { password_hash: newPassword.trim(), must_change_credentials: false } : {})
-          };
-// Secure: activated_students write bypassed
-        }
-      } catch(e) {}
-
-      // Update Supabase Auth metadata if connected
-      if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
-        try {
-          await supabaseClient.auth.updateUser({
-            email: newEmail,
-            password: newPassword && newPassword.trim() ? newPassword.trim() : undefined,
-            data: { display_name: newName }
-          });
-        } catch(err) {}
-      }
+      user.name = newName;
+      setSessionUser(user);
+      this.currentUser = window.currentUser = user;
 
       if (newPassword && newPassword.trim()) {
         if (typeof Toast !== 'undefined') Toast.success('Password Changed Successfully', 'Your account is now secure.');

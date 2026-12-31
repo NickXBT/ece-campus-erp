@@ -142,10 +142,10 @@ const ReportsView = {
           <tr>
             <td style="font-weight: 700; text-align: center; padding: 0.4rem; font-family: monospace; font-size: 0.95rem; color: var(--primary);">${s.roll_no || (idx + 1)}</td>
             <td style="padding: 0.4rem; min-width: 170px;">
-              <strong style="font-size: 0.88rem; color: var(--text-main);">${s.student_name}</strong>
+              <strong style="font-size: 0.88rem; color: var(--text-main);">${escapeHtml(s.student_name)}</strong>
             </td>
-            <td style="padding: 0.4rem;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 700; color: #475569;">PRN: ${s.prn_no || 'N/A'}</span></td>
-            <td style="padding: 0.4rem; border-right: 2px solid #cbd5e1;"><span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.75rem;">${s.division_name} (${s.batch_name})</span></td>
+            <td style="padding: 0.4rem;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 700; color: #475569;">PRN: ${escapeHtml(s.prn_no || 'N/A')}</span></td>
+            <td style="padding: 0.4rem; border-right: 2px solid #cbd5e1;"><span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.75rem;">${escapeHtml(s.division_name)} (${escapeHtml(s.batch_name)})</span></td>
             
             <!-- Theory Section -->
             <td style="text-align: center; font-weight: 700; color: ${ss_th > 0 ? '#1e40af' : '#94a3b8'}; background: ${ss_th > 0 ? '#eff6ff' : 'transparent'};">${ss_th}</td>
@@ -193,9 +193,9 @@ const ReportsView = {
         return `
           <tr>
             <td style="text-align: center; font-weight: 700;">${r.sr_no}</td>
-            <td><strong>${r.student_name}</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${r.roll_no} | PRN: ${r.prn_no}</span></td>
-            <td><span class="badge-role role-STUDENT">${r.division_name} (${r.batch_name})</span></td>
-            <td><strong>${r.event_name}</strong><br><span style="font-size: 0.75rem; color: var(--primary);">${r.category}</span></td>
+            <td><strong>${escapeHtml(r.student_name)}</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${escapeHtml(r.roll_no)} | PRN: ${escapeHtml(r.prn_no)}</span></td>
+            <td><span class="badge-role role-STUDENT">${escapeHtml(r.division_name)} (${escapeHtml(r.batch_name)})</span></td>
+            <td><strong>${escapeHtml(r.event_name)}</strong><br><span style="font-size: 0.75rem; color: var(--primary);">${escapeHtml(r.category)}</span></td>
             <td>${r.certificate_date}</td>
             <td><span class="badge-status status-${r.status}">${r.status}</span></td>
             
@@ -392,7 +392,7 @@ const ReportsView = {
         </div>
       `;
     } catch(err) {
-      return `<div class="dashboard-container"><div class="glass-panel" style="color: red;">Failed to load reports: ${err.message}</div></div>`;
+      return `<div class="dashboard-container"><div class="glass-panel" style="color: red;">Failed to load reports: ${escapeHtml(err.message)}</div></div>`;
     }
   },
 
@@ -576,7 +576,7 @@ const ReportsView = {
 
         const total_act = r.total_activities !== undefined ? r.total_activities : (total_th + total_lab);
 
-        csv += `${i+1},"${r.student_name}","${r.roll_no}","${r.prn_no}","${r.division_name}","${r.batch_name}","${r.event_name}","${r.category}","${r.certificate_date}","${r.status}",${ss_th},${dsa_th},${sdc_th},${fds_th},${pme_th},${oec_th},${vec_th},${total_th},${sdc_lab},${dsa_lab},${vsec_lab},${total_lab},${total_act}\n`;
+        csv += `${i+1},"${escapeHtml(r.student_name)}","${escapeHtml(r.roll_no)}","${escapeHtml(r.prn_no)}","${escapeHtml(r.division_name)}","${escapeHtml(r.batch_name)}","${escapeHtml(r.event_name)}","${escapeHtml(r.category)}","${r.certificate_date}","${r.status}",${ss_th},${dsa_th},${sdc_th},${fds_th},${pme_th},${oec_th},${vec_th},${total_th},${sdc_lab},${dsa_lab},${vsec_lab},${total_lab},${total_act}\n`;
       });
       Exporter.downloadCSV(csv, `ECE_Certificate_Logs_${new Date().toISOString().split('T')[0]}.csv`);
       Toast.success('Certificate Logs CSV downloaded successfully!');

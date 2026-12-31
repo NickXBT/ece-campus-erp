@@ -9,8 +9,8 @@ const HodView = {
 
       const rows = teachers.map(t => `
         <tr>
-          <td><strong style="color: var(--text-main); font-size: 0.95rem;">${t.name}</strong></td>
-          <td><span class="badge-role role-TEACHER">${t.designation || 'Faculty'}</span></td>
+          <td><strong style="color: var(--text-main); font-size: 0.95rem;">${escapeHtml(t.name)}</strong></td>
+          <td><span class="badge-role role-TEACHER">${escapeHtml(t.designation || 'Faculty')}</span></td>
           <td><span class="badge-status status-APPROVED">ACTIVE</span></td>
           <td>
             <button class="btn btn-danger btn-sm" onclick="HodView.deleteTeacher(${t.id}, '${t.name.replace(/'/g, "\\'")}')">
@@ -209,13 +209,13 @@ const HodView = {
 
         return `
           <tr style="${isPending ? 'background: #fffbeb;' : (activated ? 'background: #f0fdf4;' : '')}">
-            <td><span style="font-family: monospace; font-weight: 800; font-size: 1rem; color: var(--primary);">${s.roll_no || 'N/A'}</span></td>
+            <td><span style="font-family: monospace; font-weight: 800; font-size: 1rem; color: var(--primary);">${escapeHtml(s.roll_no || 'N/A')}</span></td>
             <td><strong style="color: var(--text-main); font-size: 0.92rem;">${s.name || s.email || 'Student'}</strong></td>
-            <td><span class="badge-role role-STUDENT" style="font-weight: 800;">${s.division_name || 'SE(ECE)'} (${s.batch_name || 'A1'})</span></td>
-            <td><span style="font-family: monospace; font-weight: 800; color: ${activated ? '#15803d' : '#2563eb'}; font-size: 0.92rem;">${s.prn_no || 'N/A'}</span></td>
+            <td><span class="badge-role role-STUDENT" style="font-weight: 800;">${escapeHtml(s.division_name || 'SE(ECE)')} (${escapeHtml(s.batch_name || 'A1')})</span></td>
+            <td><span style="font-family: monospace; font-weight: 800; color: ${activated ? '#15803d' : '#2563eb'}; font-size: 0.92rem;">${escapeHtml(s.prn_no || 'N/A')}</span></td>
             <td>
               ${activated && s.email && !s.email.endsWith('@campus.edu') ? 
-                `<span style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">${s.email}</span>` : 
+                `<span style="font-size: 0.85rem; color: var(--text-main); font-weight: 600;">${escapeHtml(s.email)}</span>` : 
                 `<span style="font-size: 0.78rem; color: #94a3b8; font-style: italic;"><i class="fa-regular fa-clock"></i> Not set yet (Awaiting First Login)</span>`
               }
             </td>
@@ -299,11 +299,11 @@ const HodView = {
                   const safeEmail = (s.email || '').replace(/'/g, "\\'");
                   return `
                     <tr style="background: #fffbeb;">
-                      <td><span style="font-family: monospace; font-weight: 800; color: var(--primary);">${s.roll_no || 'N/A'}</span></td>
+                      <td><span style="font-family: monospace; font-weight: 800; color: var(--primary);">${escapeHtml(s.roll_no || 'N/A')}</span></td>
                       <td><strong style="font-size: 0.95rem; color: var(--text-main);">${s.name || s.email || 'Student'}</strong></td>
-                      <td><span style="font-family: monospace; font-weight: 700;">${s.prn_no || 'N/A'}</span></td>
-                      <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${s.division_name || 'SE(ECE)'} (${s.batch_name || 'A1'})</span></td>
-                      <td>${s.email || 'N/A'}</td>
+                      <td><span style="font-family: monospace; font-weight: 700;">${escapeHtml(s.prn_no || 'N/A')}</span></td>
+                      <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(s.division_name || 'SE(ECE)')} (${escapeHtml(s.batch_name || 'A1')})</span></td>
+                      <td>${escapeHtml(s.email || 'N/A')}</td>
                       <td><span class="badge-status status-PENDING" style="background: #fef3c7; color: #d97706; border: 1px solid #fde68a; font-weight: 800;">AWAITING HOD APPROVAL</span></td>
                       <td>
                         <div style="display: flex; gap: 0.4rem;">
@@ -608,42 +608,6 @@ const HodView = {
       const res = await API.post(`/api/hod/students/${studentId}/approve`, { prn_no, email });
       Toast.success(res.message || `Approved student registration for ${name}!`);
       
-      const db = typeof getLocalDB === 'function' ? getLocalDB() : null;
-      if (db) {
-        if (db.students) {
-          db.students.forEach(s => {
-            if (s.id == studentId || (email && s.email && s.email.trim().toLowerCase() === email.trim().toLowerCase()) || (prn_no && s.prn_no && s.prn_no.trim().toUpperCase() === prn_no.trim().toUpperCase())) {
-              s.status = 'APPROVED';
-              s.is_activated = true;
-              s.must_change_credentials = false;
-              s.approved_by = (window.App && App.currentUser) ? App.currentUser.id : 1;
-              s.approved_at = new Date().toISOString();
-            }
-          });
-        }
-        if (db.users) {
-          db.users.forEach(u => {
-            if (u.id == studentId || (email && u.email && u.email.trim().toLowerCase() === email.trim().toLowerCase()) || (prn_no && u.prn_no && u.prn_no.trim().toUpperCase() === prn_no.trim().toUpperCase())) {
-              u.status = 'APPROVED';
-              u.is_activated = true;
-              u.must_change_credentials = false;
-            }
-          });
-        }
-        if (typeof saveLocalDB === 'function') saveLocalDB(db);
-      }
-
-      if (email) {
-        const safeEmailKey = email.trim().toLowerCase().replace(/@/g, '_at_').replace(/[^a-zA-Z0-9_]/g, '_');
-        fetch(`https://keyvalue.immanuel.co/api/KeyVal/SetValue/${CLOUD_DB_KEY}/appr_${safeEmailKey}/APPROVED`).catch(() => {});
-        fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/pending_students/${safeEmailKey}.json`, { method: 'DELETE' }).catch(() => {});
-        fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/student_approvals/${safeEmailKey}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'APPROVED', approved_at: new Date().toISOString() })
-        }).catch(() => {});
-      }
-
       if (window.App && App.updateBadges) await App.updateBadges();
       const container = document.getElementById('view-container');
       if (container) {
@@ -681,34 +645,8 @@ const HodView = {
 
     try {
       for (const s of pendingList) {
-        await API.post(`/api/hod/students/${s.id}/approve`, { email: s.email, prn_no: s.prn_no }).catch(() => {});
-        if (s.email) {
-          const safeEmailKey = s.email.trim().toLowerCase().replace(/@/g, '_at_').replace(/[^a-zA-Z0-9_]/g, '_');
-          fetch(`https://keyvalue.immanuel.co/api/KeyVal/SetValue/${CLOUD_DB_KEY}/appr_${safeEmailKey}/APPROVED`).catch(() => {});
-          fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/pending_students/${safeEmailKey}.json`, { method: 'DELETE' }).catch(() => {});
-          fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/student_approvals/${safeEmailKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'APPROVED', approved_at: new Date().toISOString() })
-          }).catch(() => {});
-        }
+        await API.post(`/api/hod/students/${s.id}/approve`, { email: s.email, prn_no: s.prn_no });
       }
-
-      (db.students || []).forEach(s => {
-        if (s.status === 'PENDING_APPROVAL' || s.status === 'PENDING') {
-          s.status = 'APPROVED';
-          s.is_activated = true;
-          s.must_change_credentials = false;
-        }
-      });
-      (db.users || []).forEach(u => {
-        if (u.role === 'STUDENT' && (u.status === 'PENDING_APPROVAL' || u.status === 'PENDING')) {
-          u.status = 'APPROVED';
-          u.is_activated = true;
-          u.must_change_credentials = false;
-        }
-      });
-      if (typeof saveLocalDB === 'function') saveLocalDB(db);
 
       Toast.success(`🎉 Successfully approved all ${pendingList.length} student registrations!`);
       if (window.App && App.updateBadges) await App.updateBadges();
@@ -956,15 +894,15 @@ const HodView = {
         html += `
           <tr>
             <td>
-              <strong style="color: var(--text-main);">${s.name}</strong>
-              <div style="font-size: 0.75rem; color: var(--text-muted);">${s.email || ''}</div>
+              <strong style="color: var(--text-main);">${escapeHtml(s.name)}</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(s.email || '')}</div>
             </td>
             <td>
               <span class="badge-role role-STUDENT" style="font-weight: 700;">
-                ${s.division_name || 'SE(ECE)'} (${s.batch_name || 'A1'})
+                ${escapeHtml(s.division_name || 'SE(ECE)')} (${escapeHtml(s.batch_name || 'A1')})
               </span>
             </td>
-            <td><strong style="color: var(--primary); font-family: monospace;">${s.roll_no || 'N/A'}</strong></td>
+            <td><strong style="color: var(--primary); font-family: monospace;">${escapeHtml(s.roll_no || 'N/A')}</strong></td>
             <td>
               ${s.has_submissions 
                 ? `<span class="badge-status status-APPROVED" style="font-size: 0.75rem;"><i class="fa-solid fa-file-circle-check"></i> ${s.submissions_count} Record(s)</span>`
@@ -1025,9 +963,9 @@ const HodView = {
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <div>
               <span style="font-size: 0.75rem; font-weight: 800; color: #1e40af; text-transform: uppercase; letter-spacing: 0.5px;">SELECTED RECOVERY CANDIDATE</span>
-              <h4 style="font-size: 1.15rem; font-weight: 800; color: #1e3a8a; margin: 0.15rem 0 0 0;">${student.name}</h4>
+              <h4 style="font-size: 1.15rem; font-weight: 800; color: #1e3a8a; margin: 0.15rem 0 0 0;">${escapeHtml(student.name)}</h4>
               <div style="font-size: 0.82rem; color: #3b82f6; margin-top: 0.2rem;">
-                Roll No: <strong>${student.roll_no || 'N/A'}</strong> | Division: <strong>${student.division_name || 'SE(ECE)-A'} (${student.batch_name || 'A1'})</strong> | Email: <strong>${student.email || 'N/A'}</strong>
+                Roll No: <strong>${escapeHtml(student.roll_no || 'N/A')}</strong> | Division: <strong>${escapeHtml(student.division_name || 'SE(ECE)-A')} (${escapeHtml(student.batch_name || 'A1')})</strong> | Email: <strong>${escapeHtml(student.email || 'N/A')}</strong>
               </div>
             </div>
             <span class="badge-role role-STUDENT" style="font-size: 0.85rem; font-weight: 800; padding: 0.4rem 0.85rem; background: #dbeafe; color: #1e40af;">
@@ -1049,7 +987,7 @@ const HodView = {
               <div style="flex: 1;">
                 <strong style="color: #92400e; font-size: 0.9rem;">Existing Submission Detected for this Student</strong>
                 <p style="font-size: 0.82rem; color: #b45309; margin: 0.25rem 0 0.5rem 0; line-height: 1.4;">
-                  Found submission: "<strong>${existingCert.title || 'Certificate'}</strong>" for event <em>${existingCert.event_name || 'Event'}</em> (Status: <strong>${existingCert.status}</strong>).
+                  Found submission: "<strong>${escapeHtml(existingCert.title || 'Certificate')}</strong>" for event <em>${escapeHtml(existingCert.event_name || 'Event')}</em> (Status: <strong>${existingCert.status}</strong>).
                 </p>
                 <div style="font-size: 0.78rem; color: #78350f;">
                   Uploading below will restore and update this certificate document while preserving data integrity.
@@ -1111,7 +1049,7 @@ const HodView = {
       const file = input.files[0];
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
       statusMsg.style.color = '#15803d';
-      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selected: <strong>${file.name}</strong> (${sizeMb} MB) — Ready for recovery.`;
+      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selected: <strong>${escapeHtml(file.name)}</strong> (${sizeMb} MB) — Ready for recovery.`;
     }
   },
 
@@ -1342,7 +1280,7 @@ const HodView = {
             // If fileUrl is not yet loaded in memory, fetch single certificate on demand from Firebase
             if ((!fileUrl || fileUrl.length < 50 || fileUrl === 'SYNC_STORED') && cert.id) {
               try {
-                const singleCert = await fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/certificates/${cert.id}.json`).then(r => r.json()).catch(() => null);
+                const singleCert = await erpFetch('/api/records/certificates/' + encodeURIComponent(cert.id)).then(r => r.json()).catch(() => null);
                 if (singleCert && singleCert.file_url && singleCert.file_url.length > 30) {
                   fileUrl = singleCert.file_url;
                   cert.file_url = fileUrl;

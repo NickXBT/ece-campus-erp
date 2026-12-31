@@ -109,7 +109,7 @@ const StudentView = {
           </div>
           <h2 style="font-family: var(--font-heading); font-weight: 800; color: #92400e; margin-bottom: 0.5rem; font-size: 1.7rem;">Account Pending HOD Approval</h2>
           <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.75rem;">
-            Welcome to ECE Department Portal, <strong>${profile.name || 'Student'}</strong>! Your registration is currently awaiting review and approval by the Head of Department (HOD).
+            Welcome to ECE Department Portal, <strong>${escapeHtml(profile.name || 'Student')}</strong>! Your registration is currently awaiting review and approval by the Head of Department (HOD).
           </p>
 
           <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; font-size: 0.9rem; color: #b45309; text-align: left; line-height: 1.5;">
@@ -210,23 +210,23 @@ const StudentView = {
         <div style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.04); transition: transform 0.2s ease;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
-              <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.55rem;">${a.subject}</span>
+              <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.55rem;">${escapeHtml(a.subject)}</span>
               ${deadlineBadge}
             </div>
 
             <h4 style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.4rem 0; line-height: 1.35;">
-              ${a.title}
+              ${escapeHtml(a.title)}
             </h4>
 
             <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.65rem;">
               <span><i class="fa-solid fa-calendar-plus" style="color: #2563eb;"></i> Issued: <strong>${a.issue_date || 'N/A'}</strong></span>
               <span><i class="fa-solid fa-calendar-xmark" style="color: #dc2626;"></i> Deadline: <strong>${a.due_date || 'N/A'}</strong></span>
-              <span><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> ${a.created_by_name || 'Faculty Member'}</span>
+              <span><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> ${escapeHtml(a.created_by_name || 'Faculty Member')}</span>
             </div>
 
             ${a.instructions ? `
               <p style="font-size: 0.8rem; color: #475569; line-height: 1.45; margin: 0 0 0.75rem 0; background: #f8fafc; padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid #e2e8f0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                ${a.instructions}
+                ${escapeHtml(a.instructions)}
               </p>
             ` : ''}
           </div>
@@ -351,8 +351,8 @@ const StudentView = {
                 <i class="fa-solid ${iconType}"></i>
               </div>
               <div style="min-width: 0;">
-                <div style="font-weight: 800; font-size: 0.85rem; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${s.subject_name}</div>
-                <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">${s.activity_type} • ${s.teacher_name || 'Faculty'}</div>
+                <div style="font-weight: 800; font-size: 0.85rem; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(s.subject_name)}</div>
+                <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">${s.activity_type} • ${escapeHtml(s.teacher_name || 'Faculty')}</div>
               </div>
             </div>
             <span style="background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.82rem; padding: 0.3rem 0.65rem; border-radius: 20px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);">
@@ -380,13 +380,13 @@ const StudentView = {
                 <i class="fa-regular fa-clock" style="color: #64748b; margin-right: 0.35rem;"></i> ${slot.time_slot}
               </td>
               <td style="padding: 0.75rem 0.85rem;">
-                <strong style="color: #0f172a; font-size: 0.85rem; display: block;">${slot.subject_name}</strong>
+                <strong style="color: #0f172a; font-size: 0.85rem; display: block;">${escapeHtml(slot.subject_name)}</strong>
                 <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Code: ${slot.subject_code}</span>
               </td>
               <td style="padding: 0.75rem 0.85rem; white-space: nowrap;">${typeBadge}</td>
               <td style="padding: 0.75rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600; white-space: nowrap;">
-                <i class="fa-solid fa-user-tie" style="color: #94a3b8; margin-right: 0.3rem;"></i> ${slot.teacher_name}
-                <span style="display: block; font-size: 0.72rem; color: #94a3b8;"><i class="fa-solid fa-location-dot"></i> ${slot.room_no}</span>
+                <i class="fa-solid fa-user-tie" style="color: #94a3b8; margin-right: 0.3rem;"></i> ${escapeHtml(slot.teacher_name)}
+                <span style="display: block; font-size: 0.72rem; color: #94a3b8;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(slot.room_no)}</span>
               </td>
               <td style="padding: 0.75rem 0.85rem; text-align: right; white-space: nowrap;">
                 <span style="background: #dcfce7; color: #15803d; font-weight: 800; font-size: 0.78rem; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #bbf7d0; display: inline-flex; align-items: center; gap: 0.3rem;">
@@ -409,11 +409,11 @@ const StudentView = {
                   <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                     <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a;">${act.certificate_title}</h4>
                     <span style="background: #eff6ff; color: #2563eb; font-weight: 800; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid #bfdbfe;">
-                      ${act.category}
+                      ${escapeHtml(act.category)}
                     </span>
                   </div>
                   <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.2rem;">
-                    <i class="fa-solid fa-calendar-day" style="color: #2563eb;"></i> <strong>${act.day_of_week}, ${act.activity_date}</strong> • Event: <strong>${act.event_name}</strong>
+                    <i class="fa-solid fa-calendar-day" style="color: #2563eb;"></i> <strong>${act.day_of_week}, ${act.activity_date}</strong> • Event: <strong>${escapeHtml(act.event_name)}</strong>
                   </div>
                 </div>
               </div>
@@ -489,9 +489,9 @@ const StudentView = {
                       <i class="fa-solid fa-circle-check"></i> ACTIVE
                     </span>
                   </div>
-                  <h2 style="font-family: var(--font-heading); font-size: 1.75rem; font-weight: 800; margin-top: 0.25rem; color: #ffffff;">${profile.name || 'Student'}</h2>
+                  <h2 style="font-family: var(--font-heading); font-size: 1.75rem; font-weight: 800; margin-top: 0.25rem; color: #ffffff;">${escapeHtml(profile.name || 'Student')}</h2>
                   <p style="color: rgba(255,255,255,0.85); font-size: 0.85rem; margin-top: 0.2rem;">
-                    Roll No: <strong>${profile.roll_no || 'N/A'}</strong> | PRN: <strong>${profile.prn_no || 'N/A'}</strong> | Dept: <strong>ECE</strong> | Division: <strong>${profile.division_name || 'SE(ECE)'}</strong> (${profile.batch_name || 'A1'})
+                    Roll No: <strong>${escapeHtml(profile.roll_no || 'N/A')}</strong> | PRN: <strong>${escapeHtml(profile.prn_no || 'N/A')}</strong> | Dept: <strong>ECE</strong> | Division: <strong>${escapeHtml(profile.division_name || 'SE(ECE)')}</strong> (${escapeHtml(profile.batch_name || 'A1')})
                   </p>
                 </div>
               </div>
@@ -729,7 +729,7 @@ const StudentView = {
         return;
       }
       statusMsg.style.color = '#15803d';
-      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selected: <strong>${file.name}</strong> (${sizeMb} MB) — Ready for submission.`;
+      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Selected: <strong>${escapeHtml(file.name)}</strong> (${sizeMb} MB) — Ready for submission.`;
     }
   },
 
@@ -748,7 +748,7 @@ const StudentView = {
         return;
       }
       statusMsg.style.color = '#15803d';
-      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Replacement Document: <strong>${file.name}</strong> (${sizeMb} MB) — Ready.`;
+      statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Replacement Document: <strong>${escapeHtml(file.name)}</strong> (${sizeMb} MB) — Ready.`;
     }
   },
 
@@ -1144,7 +1144,7 @@ const StudentView = {
         return `
           <tr>
             <td>
-              <strong>${c.title}</strong>
+              <strong>${escapeHtml(c.title)}</strong>
               ${c.description ? `
                 <div style="font-size: 0.78rem; color: #475569; margin-top: 0.25rem; background: #f8fafc; padding: 0.35rem 0.55rem; border-radius: 6px; border-left: 3px solid var(--primary); line-height: 1.4; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem;">
                   <div>
@@ -1167,14 +1167,14 @@ const StudentView = {
               `}
             </td>
             <td>
-              <strong>${c.event_name}</strong>
+              <strong>${escapeHtml(c.event_name)}</strong>
               <div style="margin-top: 0.25rem;">
                 <span class="badge" style="background: #e0e7ff; color: #3730a3; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                   <i class="fa-solid fa-business-time"></i> ${(c.num_days && c.num_days > 1) ? `${c.num_days} Days Event` : '1 Day Event'}
                 </span>
               </div>
             </td>
-            <td><span class="badge-role role-STUDENT">${c.category}</span></td>
+            <td><span class="badge-role role-STUDENT">${escapeHtml(c.category)}</span></td>
             <td>${c.certificate_date}</td>
             <td>
               <span class="badge-status status-${c.status}">${c.status}</span>
@@ -1188,7 +1188,7 @@ const StudentView = {
                 <div style="font-size: 0.75rem; color: #b91c1c; font-weight: 700; margin-top: 0.25rem;">
                   <i class="fa-solid fa-circle-xmark"></i> Rejected by: <strong>${c.rejected_by || c.verified_by || c.approved_by || 'Faculty Reviewer'}</strong>
                 </div>
-                ${c.rejection_reason ? `<div style="font-size: 0.72rem; color: var(--accent-rose); margin-top: 0.15rem;">Reason: ${c.rejection_reason}</div>` : ''}
+                ${c.rejection_reason ? `<div style="font-size: 0.72rem; color: var(--accent-rose); margin-top: 0.15rem;">Reason: ${escapeHtml(c.rejection_reason)}</div>` : ''}
               ` : ''}
               ${c.status === 'PENDING' ? `
                 <div style="font-size: 0.72rem; color: #b45309; margin-top: 0.25rem;">
@@ -1295,7 +1295,7 @@ const StudentView = {
 
     if (currentBadge) {
       currentBadge.innerHTML = cert.file_name 
-        ? `Current file: <strong style="color: var(--primary);">${cert.file_name}</strong>`
+        ? `Current file: <strong style="color: var(--primary);">${escapeHtml(cert.file_name)}</strong>`
         : 'Current file on record';
     }
 
@@ -1432,7 +1432,7 @@ const StudentView = {
               ${(profile.name || 'S').charAt(0).toUpperCase()}
             </div>
             <div>
-              <h2 style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; color: var(--text-main);">${profile.name || 'Student Name'}</h2>
+              <h2 style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; color: var(--text-main);">${escapeHtml(profile.name || 'Student Name')}</h2>
               <p style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">Electronics & Computer Engineering Department</p>
             </div>
           </div>
@@ -1440,27 +1440,27 @@ const StudentView = {
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Roll Number</span>
-              <p style="font-weight: 800; font-size: 1.1rem; color: var(--text-main); margin-top: 0.2rem;">${profile.roll_no || 'N/A'}</p>
+              <p style="font-weight: 800; font-size: 1.1rem; color: var(--text-main); margin-top: 0.2rem;">${escapeHtml(profile.roll_no || 'N/A')}</p>
             </div>
 
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">PRN Number</span>
-              <p style="font-weight: 800; font-size: 1.1rem; color: var(--text-main); margin-top: 0.2rem;">${profile.prn_no || 'N/A'}</p>
+              <p style="font-weight: 800; font-size: 1.1rem; color: var(--text-main); margin-top: 0.2rem;">${escapeHtml(profile.prn_no || 'N/A')}</p>
             </div>
 
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Division</span>
-              <p style="font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-top: 0.2rem;">${profile.division_name || 'SE(ECE)-A'}</p>
+              <p style="font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-top: 0.2rem;">${escapeHtml(profile.division_name || 'SE(ECE)-A')}</p>
             </div>
 
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Assigned Batch</span>
-              <p style="font-weight: 800; font-size: 1.1rem; color: var(--accent-gold); margin-top: 0.2rem;">Batch ${profile.batch_name || 'A1'}</p>
+              <p style="font-weight: 800; font-size: 1.1rem; color: var(--accent-gold); margin-top: 0.2rem;">Batch ${escapeHtml(profile.batch_name || 'A1')}</p>
             </div>
 
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
               <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Email Address</span>
-              <p style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-top: 0.2rem;">${profile.email || ''}</p>
+              <p style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-top: 0.2rem;">${escapeHtml(profile.email || '')}</p>
             </div>
 
             <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
@@ -1607,7 +1607,7 @@ const StudentView = {
 
     // 2. Try fetching from Firebase child endpoint on demand
     try {
-      const singleCert = await fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/certificates/${cidStr}.json`).then(r => r.json()).catch(() => null);
+      const singleCert = await erpFetch('/api/records/certificates/' + encodeURIComponent(cidStr)).then(r => r.json()).catch(() => null);
       if (singleCert && singleCert.file_url && singleCert.file_url.length > 30) {
         fileUrl = singleCert.file_url;
         if (cert) {
@@ -1667,7 +1667,7 @@ const StudentView = {
     // 2. If still missing or placeholder, fetch direct high-res image from Firebase RTDB
     if ((!fileUrl || fileUrl === 'SYNC_STORED' || fileUrl.startsWith('LOCAL_')) && certId) {
       try {
-        const singleCert = await fetch(`https://ece-campus-erp-default-rtdb.firebaseio.com/certificates/${certId}.json`).then(r => r.json()).catch(() => null);
+        const singleCert = await erpFetch('/api/records/certificates/' + encodeURIComponent(certId)).then(r => r.json()).catch(() => null);
         if (singleCert && singleCert.file_url && singleCert.file_url.length > 30) {
           fileUrl = singleCert.file_url;
           const db = typeof getLocalDB === 'function' ? getLocalDB() : null;
@@ -1762,7 +1762,7 @@ const StudentView = {
             <div>
               <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a;">${certRecord.title || titleText}</h4>
               <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.35rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <span><i class="fa-solid fa-trophy" style="color: #2563eb;"></i> Event: <strong>${certRecord.event_name || 'N/A'}</strong> (${certRecord.category || 'Co-Curricular'})</span>
+                <span><i class="fa-solid fa-trophy" style="color: #2563eb;"></i> Event: <strong>${escapeHtml(certRecord.event_name || 'N/A')}</strong> (${escapeHtml(certRecord.category || 'Co-Curricular')})</span>
                 <span>&bull;</span>
                 <span><i class="fa-regular fa-calendar"></i> Date: <strong>${certRecord.certificate_date || 'N/A'}</strong></span>
                 <span>&bull;</span>
@@ -1807,7 +1807,7 @@ const StudentView = {
 
           ${isRejected && certRecord.rejection_reason ? `
             <div style="margin-top: 0.5rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.82rem; color: #b91c1c;">
-              <strong>Rejection Reason:</strong> ${certRecord.rejection_reason}
+              <strong>Rejection Reason:</strong> ${escapeHtml(certRecord.rejection_reason)}
             </div>
           ` : ''}
         </div>
@@ -1978,24 +1978,24 @@ const StudentView = {
           <div class="glass-panel" style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.65rem;">
-                <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.25rem 0.65rem;">${a.subject}</span>
+                <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.25rem 0.65rem;">${escapeHtml(a.subject)}</span>
                 ${deadlineBadge}
               </div>
 
               <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem 0; line-height: 1.35;">
-                ${a.title}
+                ${escapeHtml(a.title)}
               </h3>
 
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                 <div><i class="fa-solid fa-calendar-plus" style="color: #2563eb;"></i> Issued: <strong>${a.issue_date || 'N/A'}</strong></div>
                 <div><i class="fa-solid fa-calendar-xmark" style="color: #dc2626;"></i> Deadline: <strong>${a.due_date || 'N/A'}</strong></div>
-                <div><i class="fa-solid fa-users" style="color: #2563eb;"></i> Division: <strong>${a.division || 'ALL'}</strong></div>
-                <div><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> Faculty: <strong>${a.created_by_name || 'Faculty Member'}</strong></div>
+                <div><i class="fa-solid fa-users" style="color: #2563eb;"></i> Division: <strong>${escapeHtml(a.division || 'ALL')}</strong></div>
+                <div><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> Faculty: <strong>${escapeHtml(a.created_by_name || 'Faculty Member')}</strong></div>
               </div>
 
               ${a.instructions ? `
                 <div style="font-size: 0.82rem; color: #475569; line-height: 1.5; margin-bottom: 0.85rem; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 0.55rem 0.75rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
-                  <strong style="color: #b45309;"><i class="fa-solid fa-file-lines"></i> Instructions:</strong> ${a.instructions}
+                  <strong style="color: #b45309;"><i class="fa-solid fa-file-lines"></i> Instructions:</strong> ${escapeHtml(a.instructions)}
                 </div>
               ` : ''}
             </div>
@@ -2106,7 +2106,7 @@ const StudentView = {
         <div class="glass-panel" style="text-align: center; padding: 3rem 1.5rem;">
           <i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; color: #dc2626; margin-bottom: 0.5rem; display: block;"></i>
           <h3 style="color: #991b1b; margin: 0 0 0.5rem 0;">Unable to Load Assignments</h3>
-          <p style="color: #64748b; font-size: 0.85rem;">${err.message || 'Error fetching assignment records from Firebase.'}</p>
+          <p style="color: #64748b; font-size: 0.85rem;">${escapeHtml(err.message || 'Error fetching assignment records from Firebase.')}</p>
           <button class="btn btn-primary btn-sm" onclick="StudentView.refreshAssignmentsPortal()">
             <i class="fa-solid fa-rotate-right"></i> Try Again
           </button>
@@ -2198,9 +2198,9 @@ const StudentView = {
     // If file_url is missing or 'EMBEDDED_IN_RTDB', fetch full data from Firebase RTDB (checking assignment_files and assignments)
     if (!rawAsgn.file_url || rawAsgn.file_url === 'EMBEDDED_IN_RTDB') {
       try {
-        let live = await fetch('https://ece-campus-erp-default-rtdb.firebaseio.com/assignment_files/' + asgnId + '.json').then(r => r.json()).catch(() => null);
+        let live = await erpFetch('/api/records/assignment_files/' + encodeURIComponent(asgnId)).then(r => r.json()).catch(() => null);
         if (!live || !live.file_url) {
-          live = await fetch('https://ece-campus-erp-default-rtdb.firebaseio.com/assignments/' + asgnId + '.json').then(r => r.json()).catch(() => null);
+          live = await erpFetch('/api/records/assignments/' + encodeURIComponent(asgnId)).then(r => r.json()).catch(() => null);
         }
         if (live && live.file_url) {
           rawAsgn.file_url = live.file_url;
@@ -2239,7 +2239,7 @@ const StudentView = {
     const actBtnEl = document.getElementById('detail-asgn-action-btn');
 
     if (titleEl) titleEl.innerText = asgn.title;
-    if (subjEl) subjEl.innerText = `${asgn.subject} • Faculty: ${asgn.created_by_name}`;
+    if (subjEl) subjEl.innerText = `${escapeHtml(asgn.subject)} • Faculty: ${escapeHtml(asgn.created_by_name)}`;
 
     const deadlineBadge = st.isDueToday
       ? '<span class="badge" style="background: #fee2e2; color: #dc2626; border: 1.5px solid #fca5a5; font-weight: 800; font-size: 0.78rem; padding: 0.25rem 0.65rem; border-radius: 9999px;"><i class="fa-solid fa-clock"></i> Due Today!</span>'
@@ -2253,7 +2253,7 @@ const StudentView = {
       bodyEl.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
           <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.8rem; background: #eff6ff; color: #2563eb; padding: 0.3rem 0.75rem;">
-            ${asgn.subject}
+            ${escapeHtml(asgn.subject)}
           </span>
           ${deadlineBadge}
         </div>
@@ -2269,11 +2269,11 @@ const StudentView = {
           </div>
           <div>
             <span style="color: #64748b; display: block; font-size: 0.75rem;">Issued By Faculty</span>
-            <strong style="color: var(--text-main);"><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> ${asgn.created_by_name}</strong>
+            <strong style="color: var(--text-main);"><i class="fa-solid fa-user-tie" style="color: #64748b;"></i> ${escapeHtml(asgn.created_by_name)}</strong>
           </div>
           <div>
             <span style="color: #64748b; display: block; font-size: 0.75rem;">Target Division</span>
-            <strong style="color: var(--text-main);"><i class="fa-solid fa-users" style="color: #2563eb;"></i> ${asgn.division || 'ALL'}</strong>
+            <strong style="color: var(--text-main);"><i class="fa-solid fa-users" style="color: #2563eb;"></i> ${escapeHtml(asgn.division || 'ALL')}</strong>
           </div>
         </div>
 
@@ -2300,7 +2300,7 @@ const StudentView = {
                     </span>
                     <span style="font-size: 0.75rem; color: #64748b;">${asgn.file_size ? (Math.round(asgn.file_size / 1024) + ' KB') : 'Official Material'}</span>
                   </div>
-                  <strong style="font-size: 0.9rem; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis;">${asgn.file_name}</strong>
+                  <strong style="font-size: 0.9rem; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(asgn.file_name)}</strong>
                 </div>
               </div>
 
@@ -2432,11 +2432,11 @@ const StudentView = {
     }
     if (!asgn.file_url || asgn.file_url === 'EMBEDDED_IN_RTDB') {
       Toast.info('Fetching assignment document from cloud...');
-      fetch('https://ece-campus-erp-default-rtdb.firebaseio.com/assignment_files/' + asgnId + '.json')
+      erpFetch('/api/records/assignment_files/' + encodeURIComponent(asgnId))
         .then(r => r.json())
         .then(async (live) => {
           if (!live || !live.file_url) {
-            live = await fetch('https://ece-campus-erp-default-rtdb.firebaseio.com/assignments/' + asgnId + '.json').then(r => r.json()).catch(() => null);
+            live = await erpFetch('/api/records/assignments/' + encodeURIComponent(asgnId)).then(r => r.json()).catch(() => null);
           }
           const url = (live && live.file_url) || asgn.file_url;
           let name = (live && live.file_name) || asgn.file_name || (asgn.title + '.pdf');
@@ -2535,7 +2535,7 @@ const StudentView = {
     const fileInput = document.getElementById('student-asgn-file-input');
 
     if (idEl) idEl.value = asgn.id;
-    if (subTitleEl) subTitleEl.innerText = `${asgn.title} (${asgn.subject})`;
+    if (subTitleEl) subTitleEl.innerText = `${escapeHtml(asgn.title)} (${escapeHtml(asgn.subject)})`;
     if (remarksEl) remarksEl.value = '';
     if (fileInput) fileInput.value = '';
     this._pendingSolutionFile = null;
@@ -2548,8 +2548,8 @@ const StudentView = {
     const currentUser = (typeof App !== 'undefined' && App.currentUser) ? App.currentUser : {};
     if (infoCardEl) {
       infoCardEl.innerHTML = `
-        <div><strong>Student:</strong> ${currentUser.name || 'Student'} (${currentUser.prn_no || 'PRN'})</div>
-        <div><strong>Division:</strong> ${currentUser.division_name || 'SE(ECE)'} • <strong>Batch:</strong> ${currentUser.batch_name || 'A1'}</div>
+        <div><strong>Student:</strong> ${escapeHtml(currentUser.name || 'Student')} (${escapeHtml(currentUser.prn_no || 'PRN')})</div>
+        <div><strong>Division:</strong> ${escapeHtml(currentUser.division_name || 'SE(ECE)')} • <strong>Batch:</strong> ${escapeHtml(currentUser.batch_name || 'A1')}</div>
         <div><strong>Due Date:</strong> ${asgn.due_date || 'N/A'}</div>
       `;
     }

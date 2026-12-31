@@ -27,9 +27,9 @@ const TeacherView = {
             <strong style="color: var(--primary); font-size: 0.9rem;">${c.start_time} - ${c.end_time}</strong>
             <span class="badge-status status-APPROVED">${c.activity_type}</span>
           </div>
-          <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-top: 0.3rem;">${c.subject_name || 'Class'} (${c.subject_code || ''})</h4>
+          <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-top: 0.3rem;">${escapeHtml(c.subject_name || 'Class')} (${c.subject_code || ''})</h4>
           <div style="display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-            <span><i class="fa-solid fa-users" style="color: var(--primary);"></i> ${c.division_name || ''} ${c.batch_name ? '(' + c.batch_name + ')' : '(Whole Class)'}</span>
+            <span><i class="fa-solid fa-users" style="color: var(--primary);"></i> ${escapeHtml(c.division_name || '')} ${c.batch_name ? '(' + c.batch_name + ')' : '(Whole Class)'}</span>
             <span><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> ${c.room || 'Room N/A'}</span>
           </div>
         </div>
@@ -70,8 +70,8 @@ const TeacherView = {
                 <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1px;">
                   ${(teacher.designation && teacher.designation.includes('Head')) ? 'ECE ERP — HOD PORTAL' : 'ECE ERP — FACULTY PORTAL'}
                 </span>
-                <h2 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">Welcome, ${teacher.name || 'HOD'}</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">Teacher ID Code: ${teacher.teacher_id_code || 'HOD101'} | Department: ${teacher.department_name || 'ECE'} | ${teacher.designation || 'Head of Department'}</p>
+                <h2 style="font-family: var(--font-heading); font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">Welcome, ${escapeHtml(teacher.name || 'HOD')}</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">Teacher ID Code: ${escapeHtml(teacher.teacher_id_code || 'HOD101')} | Department: ${teacher.department_name || 'ECE'} | ${escapeHtml(teacher.designation || 'Head of Department')}</p>
               </div>
               <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
                 <button onclick="App.openEditProfileModal()" class="btn btn-warning btn-sm" style="font-weight: 800; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none;"><i class="fa-solid fa-key"></i> HOD PIN & Account Settings</button>
@@ -192,9 +192,9 @@ const TeacherView = {
           return `
             <tr>
               <td><strong style="font-size: 0.95rem; color: var(--text-main);">${s.name || s.email || 'Student'}</strong></td>
-              <td><span style="font-family: monospace; font-weight: 700;">Roll: ${s.roll_no || 'N/A'} | PRN: ${s.prn_no || 'N/A'}</span></td>
-              <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${s.division_name || 'SE(ECE)'} (${s.batch_name || 'A1'})</span></td>
-              <td>${s.email || 'N/A'}</td>
+              <td><span style="font-family: monospace; font-weight: 700;">Roll: ${escapeHtml(s.roll_no || 'N/A')} | PRN: ${escapeHtml(s.prn_no || 'N/A')}</span></td>
+              <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(s.division_name || 'SE(ECE)')} (${escapeHtml(s.batch_name || 'A1')})</span></td>
+              <td>${escapeHtml(s.email || 'N/A')}</td>
               <td><span class="badge-status status-PENDING" style="background: #fef3c7; color: #d97706; border: 1px solid #fde68a; font-weight: 800;">AWAITING HOD ACCEPTANCE</span></td>
               <td>
                 <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
@@ -292,15 +292,15 @@ const TeacherView = {
              </span>`;
 
         return `
-        <tr data-div="${c.division_name}">
+        <tr data-div="${escapeHtml(c.division_name)}">
           <td>
-            <strong>${c.student_name}</strong><br>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${c.roll_no} | PRN: ${c.prn_no}</span>
+            <strong>${escapeHtml(c.student_name)}</strong><br>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${escapeHtml(c.roll_no)} | PRN: ${escapeHtml(c.prn_no)}</span>
           </td>
-          <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${c.division_name} (${c.batch_name})</span></td>
+          <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(c.division_name)} (${escapeHtml(c.batch_name)})</span></td>
           <td>
-            <strong>${c.title}</strong><br>
-            <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${c.event_name} (${c.category})</span>
+            <strong>${escapeHtml(c.title)}</strong><br>
+            <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${escapeHtml(c.event_name)} (${escapeHtml(c.category)})</span>
             <div style="margin-top: 0.35rem;">
               ${daysBadgeHtml}
             </div>
@@ -350,15 +350,15 @@ const TeacherView = {
              </span>`;
 
         return `
-          <tr data-div="${c.division_name}">
+          <tr data-div="${escapeHtml(c.division_name)}">
             <td>
-              <strong>${c.student_name}</strong><br>
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${c.roll_no} | PRN: ${c.prn_no}</span>
+              <strong>${escapeHtml(c.student_name)}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${escapeHtml(c.roll_no)} | PRN: ${escapeHtml(c.prn_no)}</span>
             </td>
-            <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${c.division_name} (${c.batch_name})</span></td>
+            <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(c.division_name)} (${escapeHtml(c.batch_name)})</span></td>
             <td>
-              <strong>${c.title}</strong><br>
-              <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${c.event_name} (${c.category})</span>
+              <strong>${escapeHtml(c.title)}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${escapeHtml(c.event_name)} (${escapeHtml(c.category)})</span>
               <div style="margin-top: 0.35rem;">
                 ${daysBadgeHtml}
               </div>
@@ -390,7 +390,7 @@ const TeacherView = {
                 <div style="font-size: 0.74rem; color: #b91c1c; font-weight: 700; margin-top: 0.25rem;">
                   By: <strong>${c.rejected_by || c.verified_by || c.approved_by || 'Faculty Reviewer'}</strong>
                 </div>
-                ${c.rejection_reason ? `<div style="font-size: 0.72rem; color: #b91c1c; margin-top: 0.2rem;">Reason: ${c.rejection_reason}</div>` : ''}
+                ${c.rejection_reason ? `<div style="font-size: 0.72rem; color: #b91c1c; margin-top: 0.2rem;">Reason: ${escapeHtml(c.rejection_reason)}</div>` : ''}
               `}
             </td>
             <td>
@@ -414,15 +414,15 @@ const TeacherView = {
       const rejectedRowsHtml = rejectedCerts.map(c => {
         const numDays = parseInt(c.num_days) || 1;
         return `
-          <tr data-div="${c.division_name}">
+          <tr data-div="${escapeHtml(c.division_name)}">
             <td>
-              <strong>${c.student_name}</strong><br>
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${c.roll_no} | PRN: ${c.prn_no}</span>
+              <strong>${escapeHtml(c.student_name)}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${escapeHtml(c.roll_no)} | PRN: ${escapeHtml(c.prn_no)}</span>
             </td>
-            <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${c.division_name} (${c.batch_name})</span></td>
+            <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(c.division_name)} (${escapeHtml(c.batch_name)})</span></td>
             <td>
-              <strong>${c.title}</strong><br>
-              <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${c.event_name} (${c.category})</span>
+              <strong>${escapeHtml(c.title)}</strong><br>
+              <span style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">${escapeHtml(c.event_name)} (${escapeHtml(c.category)})</span>
               ${c.description ? `
                 <div style="margin-top: 0.4rem; font-size: 0.8rem; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.35rem 0.6rem; border-radius: 6px; line-height: 1.4;">
                   <strong style="color: #475569;"><i class="fa-solid fa-file-lines"></i> Student Detail:</strong> ${c.description}
@@ -443,7 +443,7 @@ const TeacherView = {
                 By: <strong>${c.rejected_by || c.verified_by || 'Faculty Reviewer'}</strong>
               </div>
               <div style="font-size: 0.75rem; color: #b91c1c; background: #fef2f2; border: 1.5px solid #fecaca; padding: 0.3rem 0.55rem; border-radius: 6px; margin-top: 0.3rem; font-weight: 700;">
-                <i class="fa-solid fa-triangle-exclamation"></i> Reason: ${c.rejection_reason || 'Incomplete / Invalid Document'}
+                <i class="fa-solid fa-triangle-exclamation"></i> Reason: ${escapeHtml(c.rejection_reason || 'Incomplete / Invalid Document')}
               </div>
             </td>
             <td>
@@ -632,10 +632,10 @@ const TeacherView = {
       const passRowsHtml = pendingPassReqs.map(r => `
         <tr>
           <td>
-            <strong>${r.student_name || 'Student'}</strong><br>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${r.roll_no || 'N/A'} | PRN: ${r.prn_no || 'N/A'}</span>
+            <strong>${escapeHtml(r.student_name || 'Student')}</strong><br>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Roll: ${escapeHtml(r.roll_no || 'N/A')} | PRN: ${escapeHtml(r.prn_no || 'N/A')}</span>
           </td>
-          <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${r.division_name || 'SE(ECE)-A'} (${r.batch_name || 'A1'})</span></td>
+          <td><span class="badge-role role-STUDENT" style="background: #eff6ff; color: var(--primary); font-weight: 800;">${escapeHtml(r.division_name || 'SE(ECE)-A')} (${escapeHtml(r.batch_name || 'A1')})</span></td>
           <td><strong>${r.student_email || r.email || 'N/A'}</strong></td>
           <td>${(r.created_at || '').replace('T', ' ').substring(0, 19)}</td>
           <td><span class="badge-status status-PENDING">PENDING HOD APPROVAL</span></td>
@@ -909,11 +909,11 @@ const TeacherView = {
                 onchange="TeacherView.toggleLectureSelection(${l.entry_id}, this.checked)"
                 style="width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer;">
               <div>
-                <strong style="font-size: 0.95rem; color: var(--text-main); display: block;">${l.subject_name}</strong>
+                <strong style="font-size: 0.95rem; color: var(--text-main); display: block;">${escapeHtml(l.subject_name)}</strong>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">
                   <i class="fa-solid fa-clock" style="color: var(--primary);"></i> ${l.start_time} – ${l.end_time} &nbsp;|&nbsp; 
                   <i class="fa-solid fa-tag"></i> ${l.subject_code} &nbsp;|&nbsp; 
-                  <i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> ${l.room_no || 'Room 105'}
+                  <i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> ${escapeHtml(l.room_no || 'Room 105')}
                 </span>
               </div>
             </div>
@@ -1276,7 +1276,7 @@ const TeacherView = {
     const db = typeof getLocalDB === 'function' ? getLocalDB() : { certificates: [] };
     const cert = (db.certificates || []).find(c => String(c.id) === String(certId) || c.id === parseInt(certId)) || {};
     const certDesc = cert.description ? `\n\nStudent's Submitted Description:\n"${cert.description}"` : '';
-    const promptMsg = `Certificate Submission: "${cert.title || 'Certificate'}"${certDesc}\n\nEnter rejection reason:`;
+    const promptMsg = `Certificate Submission: "${escapeHtml(cert.title || 'Certificate')}"${certDesc}\n\nEnter rejection reason:`;
     const reason = prompt(promptMsg, 'Incomplete / Invalid Document');
     if (reason === null) return;
     try {
@@ -1357,9 +1357,9 @@ const TeacherView = {
       const cards = students.map(s => `
         <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
           <div>
-            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0;">${s.name}</h4>
+            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0;">${escapeHtml(s.name)}</h4>
             <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">
-              Roll No: <strong>${s.roll_no}</strong> | PRN: <strong style="color: var(--primary);">${s.prn_no || '-'}</strong> | Division: <strong>${s.division_name || (s.division_id == 2 ? 'SE(ECE)-B' : 'SE(ECE)-A')}</strong> (Batch ${s.batch_name || 'A1'})
+              Roll No: <strong>${escapeHtml(s.roll_no)}</strong> | PRN: <strong style="color: var(--primary);">${escapeHtml(s.prn_no || '-')}</strong> | Division: <strong>${s.division_name || (s.division_id == 2 ? 'SE(ECE)-B' : 'SE(ECE)-A')}</strong> (Batch ${escapeHtml(s.batch_name || 'A1')})
             </p>
           </div>
           <button class="btn btn-secondary btn-sm" onclick="TeacherView.viewStudentDetail('${s.id}')">
@@ -1385,7 +1385,7 @@ const TeacherView = {
       const data = await API.get(`/api/teacher/students/${studentId}`);
       const s = data.student || {};
       const summaryRows = (data.summary || []).filter(sum => sum.total_count > 0).map(sum => 
-        `<li style="margin-bottom: 0.35rem;"><strong>${sum.subject_name} (${sum.subject_code}):</strong> <span class="badge badge-primary" style="margin-left: 0.5rem;">${sum.total_count} activities</span></li>`
+        `<li style="margin-bottom: 0.35rem;"><strong>${escapeHtml(sum.subject_name)} (${sum.subject_code}):</strong> <span class="badge badge-primary" style="margin-left: 0.5rem;">${sum.total_count} activities</span></li>`
       ).join('') || '<li style="color: var(--text-muted);">No approved activities recorded yet.</li>';
 
       const certs = data.certificates || [];
@@ -1402,9 +1402,9 @@ const TeacherView = {
       const html = `
         <div style="padding: 0.5rem;">
           <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1rem;">
-            <h3 style="margin: 0 0 0.35rem 0; color: var(--text-main);">${s.name}</h3>
+            <h3 style="margin: 0 0 0.35rem 0; color: var(--text-main);">${escapeHtml(s.name)}</h3>
             <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">
-              Roll No: <strong>${s.roll_no}</strong> | PRN: <strong style="color: var(--primary);">${s.prn_no || '-'}</strong> | Division: <strong>${s.division_name || (s.division_id == 2 ? 'SE(ECE)-B' : 'SE(ECE)-A')}</strong> (Batch ${s.batch_name || 'A1'})
+              Roll No: <strong>${escapeHtml(s.roll_no)}</strong> | PRN: <strong style="color: var(--primary);">${escapeHtml(s.prn_no || '-')}</strong> | Division: <strong>${s.division_name || (s.division_id == 2 ? 'SE(ECE)-B' : 'SE(ECE)-A')}</strong> (Batch ${escapeHtml(s.batch_name || 'A1')})
             </p>
           </div>
 
@@ -1784,29 +1784,29 @@ const TeacherView = {
           <div class="glass-panel" style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s ease;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.65rem;">
-                <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.25rem 0.65rem;">${a.subject}</span>
+                <span class="badge-role role-STUDENT" style="font-weight: 800; font-size: 0.74rem; background: #eff6ff; color: #2563eb; padding: 0.25rem 0.65rem;">${escapeHtml(a.subject)}</span>
                 ${statusBadge}
               </div>
 
               <h3 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem 0; line-height: 1.35;">
-                ${a.title}
+                ${escapeHtml(a.title)}
               </h3>
 
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                 <div><i class="fa-solid fa-calendar-plus" style="color: #2563eb;"></i> Issued: <strong>${a.issue_date || 'N/A'}</strong></div>
                 <div><i class="fa-solid fa-calendar-xmark" style="color: #dc2626;"></i> Deadline: <strong>${a.due_date || 'N/A'}</strong></div>
-                <div><i class="fa-solid fa-users" style="color: #2563eb;"></i> Target: <strong>${a.division || 'All Divisions'}</strong></div>
+                <div><i class="fa-solid fa-users" style="color: #2563eb;"></i> Target: <strong>${escapeHtml(a.division || 'All Divisions')}</strong></div>
                 <div><i class="fa-solid fa-award" style="color: #d97706;"></i> Max Marks: <strong>${a.total_marks || '25'}</strong></div>
               </div>
 
               ${a.instructions ? `
                 <div style="font-size: 0.82rem; color: #475569; line-height: 1.5; margin-bottom: 0.85rem; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 0.55rem 0.75rem;">
-                  <strong style="color: #b45309;"><i class="fa-solid fa-file-lines"></i> Instructions:</strong> ${a.instructions}
+                  <strong style="color: #b45309;"><i class="fa-solid fa-file-lines"></i> Instructions:</strong> ${escapeHtml(a.instructions)}
                 </div>
               ` : ''}
 
               <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem;">
-                <i class="fa-solid fa-user-tie"></i> Issued by: <strong>${a.created_by_name || 'Faculty Member'}</strong>
+                <i class="fa-solid fa-user-tie"></i> Issued by: <strong>${escapeHtml(a.created_by_name || 'Faculty Member')}</strong>
               </div>
             </div>
 
@@ -1947,9 +1947,17 @@ const TeacherView = {
     }
   },
 
-  previewSubmissionFile(subId) {
+  async previewSubmissionFile(subId) {
     const db = typeof getLocalDB === 'function' ? getLocalDB() : { assignment_submissions: [] };
-    const sub = (db.assignment_submissions || []).find(s => String(s.id) === String(subId));
+    let sub = (db.assignment_submissions || []).find(s => String(s.id) === String(subId));
+    if (sub && !sub.file_url) {
+      try {
+        sub = await (await erpFetch('/api/records/assignment_submissions/' + encodeURIComponent(subId))).json();
+      } catch (err) {
+        Toast.error(err.message);
+        return;
+      }
+    }
     if (!sub || !sub.file_url) {
       if (typeof Toast !== 'undefined') Toast.warning('No file attached to this submission.');
       return;
@@ -2157,15 +2165,15 @@ const TeacherView = {
 
                   return `
                     <tr>
-                      <td><span style="font-family: monospace; font-weight: 800; color: #2563eb;">${s.student_roll || 'N/A'}</span></td>
-                      <td><strong>${s.student_name}</strong></td>
-                      <td><span style="font-family: monospace; font-size: 0.82rem;">${s.student_prn || 'N/A'}</span></td>
-                      <td><span class="badge-role role-STUDENT" style="font-size: 0.72rem;">${s.division_name || 'SE(ECE)'}</span></td>
+                      <td><span style="font-family: monospace; font-weight: 800; color: #2563eb;">${escapeHtml(s.student_roll || 'N/A')}</span></td>
+                      <td><strong>${escapeHtml(s.student_name)}</strong></td>
+                      <td><span style="font-family: monospace; font-size: 0.82rem;">${escapeHtml(s.student_prn || 'N/A')}</span></td>
+                      <td><span class="badge-role role-STUDENT" style="font-size: 0.72rem;">${escapeHtml(s.division_name || 'SE(ECE)')}</span></td>
                       <td style="font-size: 0.78rem; color: #475569;">${subDate}</td>
                       <td>${lateBadge}</td>
-                      <td style="font-size: 0.78rem; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${s.remarks || ''}">${s.remarks || '<span style="color: #94a3b8;">None</span>'}</td>
+                      <td style="font-size: 0.78rem; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(s.remarks || '')}">${escapeHtml(s.remarks || '<span style="color: #94a3b8;">None</span>')}</td>
                       <td>
-                        ${s.file_url ? `
+                        ${(s.file_url || s.has_file || s.file_name) ? `
                           <button class="btn btn-primary btn-sm" onclick="TeacherView.previewSubmissionFile('${s.id}')" style="font-size: 0.74rem; padding: 0.25rem 0.6rem; font-weight: 700;">
                             <i class="fa-solid fa-file-arrow-down"></i> Solution
                           </button>
