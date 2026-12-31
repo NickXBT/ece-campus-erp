@@ -578,6 +578,20 @@ body.login-page-active .main-content,
   visibility: visible;
 }
 
+#modal-edit-prn {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#modal-edit-prn:not([open]) { display: none; }
+#modal-edit-prn::backdrop { background: transparent; }
+
 .modal-content {
   background: #ffffff;
   border: 1px solid var(--border-color);

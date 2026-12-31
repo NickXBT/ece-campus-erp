@@ -5,6 +5,9 @@ const row = {id:7, name:'Example', roll_no:'3', division_id:2, status:'APPROVED'
 const elements = {};
 const get = id => elements[id] ||= {dataset:{}, focus(){}, select(){}, isConnected:true, querySelector:()=>get('submit')};
 let modal, write, duplicate=true;
+Object.assign(get('modal-edit-prn'), {
+  classList:{add(){}}, showModal(){modal='modal-edit-prn'}, close(){modal=null}
+});
 const context = {
   fetchCloudDB: async()=>{}, getLocalDB:()=>({students:[row], users:[]}),
   escapeHtml:String, document:{getElementById:get}, openModal:id=>modal=id, closeModal:()=>modal=null,

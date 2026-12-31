@@ -459,11 +459,11 @@ const HodView = {
           </div>
         </div>
 
-        <div class="modal-overlay" id="modal-edit-prn">
-          <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-prn-title" style="max-width: 440px;">
+        <dialog class="modal-overlay" id="modal-edit-prn" aria-labelledby="edit-prn-title" onclose="this.classList.remove('active')">
+          <div class="modal-content" style="max-width: 440px;">
             <div class="modal-header">
               <h3 id="edit-prn-title">Edit student PRN</h3>
-              <button class="modal-close" aria-label="Close" onclick="closeModal('modal-edit-prn')">&times;</button>
+              <button class="modal-close" aria-label="Close" onclick="this.closest('dialog').close()">&times;</button>
             </div>
             <form id="form-edit-prn" onsubmit="HodView.savePrn(event)">
               <p id="edit-prn-student" style="margin-bottom: 1rem;"></p>
@@ -475,12 +475,12 @@ const HodView = {
               <p>Linked records will update. The student will need to sign in again.</p>
               <p role="alert" id="edit-prn-error" style="color: var(--accent-rose);"></p>
               <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-prn')">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
                 <button type="submit" class="btn btn-primary">Save PRN</button>
               </div>
             </form>
           </div>
-        </div>
+        </dialog>
 
         <!-- Add Student Modal -->
         <div class="modal-overlay" id="modal-add-student">
@@ -751,7 +751,10 @@ const HodView = {
     document.getElementById('edit-prn-error').textContent = '';
     const input = document.getElementById('edit-prn-value');
     input.value = prn;
-    openModal('modal-edit-prn');
+    // The browser's top layer keeps the editor centered even inside a long, transformed roster.
+    const dialog = document.getElementById('modal-edit-prn');
+    dialog.classList.add('active');
+    dialog.showModal();
     input.focus();
     input.select();
   },
@@ -778,7 +781,7 @@ const HodView = {
       submit.disabled = false;
     }
     if (!form.isConnected) return;
-    closeModal('modal-edit-prn');
+    document.getElementById('modal-edit-prn').close();
     Toast.success('PRN updated to ' + next);
     const html = await HodView.renderStudents();
     if (form.isConnected) document.getElementById('view-container').innerHTML = html;
