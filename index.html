@@ -29,10 +29,30 @@
   <!-- Clerk Auth JS SDK — deferred, only needed for optional OAuth integration -->
   <script src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js" defer></script>
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="./static/css/main.css?v=100182">
+  <link rel="stylesheet" href="./static/css/main.css?v=100183">
   <link rel="stylesheet" href="./static/css/timetable.css?v=100180">
 </head>
 <body>
+  <dialog id="erp-update" aria-labelledby="erp-update-title" aria-describedby="erp-update-copy" data-until="2027-01-02T13:12:00Z">
+    <div class="update-board" aria-hidden="true">
+      <svg viewBox="0 0 440 112" fill="none" stroke-width="2">
+        <path id="erp-traces" d="M0 56H440 M40 22H120L140 42H300L320 22H400 M40 90H120L140 70H300L320 90H400" stroke="#93bcff"/>
+        <use href="#erp-traces" stroke="#1d4ed8" stroke-dasharray="12 100" class="update-pulse"/>
+      </svg>
+      <span>ECE<br>ERP</span>
+    </div>
+    <div class="update-body">
+      <p class="update-label">System update in progress</p>
+      <h2 id="erp-update-title">The portal is open</h2>
+      <p id="erp-update-copy">We’re checking student sign-in and PRN updates. You can keep using ERP during this 24-hour maintenance window.</p>
+      <div class="update-clock" role="timer" aria-label="Time remaining in the maintenance window">
+        <span><b>00</b>Hours</span><span><b>00</b>Minutes</span><span><b>00</b>Seconds</span>
+      </div>
+      <p class="update-end">Scheduled end · 2 Jan 2027, 6:42 PM IST</p>
+      <form method="dialog"><button class="btn btn-primary" autofocus>Continue to ERP <span aria-hidden="true">→</span></button></form>
+    </div>
+  </dialog>
+
   <!-- User-Designed First-Time Launch Splash Screen ("ECE ERP") -->
   <div id="app-first-load-splash">
     <div class="splash-welcome-orb orb-one" aria-hidden="true"></div>
@@ -1280,6 +1300,6 @@
   <script src="./static/js/views/hod.js?v=100182"></script>
   <script src="./static/js/views/timetable.js?v=100180"></script>
   <script src="./static/js/views/reports.js?v=100180"></script>
-  <script src="./static/js/app.js?v=100180"></script>
+  <script src="./static/js/app.js?v=100183"></script>
 </body>
 </html>

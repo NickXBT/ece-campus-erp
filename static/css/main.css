@@ -592,6 +592,51 @@ body.login-page-active .main-content,
 #modal-edit-prn:not([open]) { display: none; }
 #modal-edit-prn::backdrop { background: transparent; }
 
+#erp-update {
+  margin: auto;
+  width: min(440px, 92vw);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #dbeafe;
+  border-radius: 24px;
+  background: white;
+  color: #0f172a;
+  text-align: center;
+  box-shadow: 0 22px 80px #10285938;
+}
+#erp-update::backdrop { background:#10245161; backdrop-filter:blur(6px); }
+#erp-update .update-board {
+  position:relative;
+  display:grid;
+  place-items:center;
+  height:112px;
+  background:radial-gradient(#c7dcfa 1px, transparent 1px) center/14px 14px, #eff6ff;
+}
+#erp-update svg { position:absolute; width:100%; }
+#erp-update .update-board span {
+  position:relative;
+  padding:12px 15px;
+  background:linear-gradient(145deg,#2563eb,#143cac);
+  border-radius:14px;
+  box-shadow:0 0 0 5px white, 0 0 0 6px #93bcff, 0 8px 24px #2563eb44;
+  color:white;
+  font:800 17px/1.1 var(--font-heading);
+  letter-spacing:1px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #erp-update .update-pulse { animation:erpTrace 3s linear infinite; }
+}
+@keyframes erpTrace { to { stroke-dashoffset:-112; } }
+#erp-update .update-body { padding:24px clamp(18px,5vw,32px) 28px; }
+#erp-update .update-label { color:var(--primary); font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; }
+#erp-update h2 { margin:6px 0 10px; font:800 28px/1.2 var(--font-heading); }
+#erp-update-copy { font-size:14px; line-height:1.6; color:#475569; }
+#erp-update .update-clock { display:flex; gap:10px; margin:20px 0 10px; }
+#erp-update .update-clock span { flex:1; border-radius:12px; padding:10px 0; background:#eff6ff; color:#41577c; font-size:11px; font-weight:700; }
+#erp-update b { display:block; font:800 28px/1.25 var(--font-heading); font-variant-numeric:tabular-nums; color:var(--primary); }
+#erp-update .update-end { color:#52647b; font-size:12px; margin-bottom:20px; }
+#erp-update button { width:100%; justify-content:center; }
+
 .modal-content {
   background: #ffffff;
   border: 1px solid var(--border-color);

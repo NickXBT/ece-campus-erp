@@ -174,8 +174,28 @@ const App = {
       splash.classList.add('splash-hidden');
       setTimeout(() => {
         try { splash.remove(); } catch(e) {}
+        this.showUpdateNotice();
       }, 500);
     }, 300);
+  },
+
+  showUpdateNotice() {
+    const notice = document.getElementById('erp-update');
+    if (!notice?.showModal || notice.dataset.shown) return;
+    const end = Date.parse(notice.dataset.until);
+    if (!Number.isFinite(end) || Date.now() >= end) return;
+    notice.dataset.shown = 'true';
+    const digits = notice.querySelectorAll('.update-clock b');
+    const tick = () => {
+      const seconds = Math.ceil((end - Date.now()) / 1000);
+      if (seconds <= 0) return notice.close();
+      [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+        .forEach((n, i) => { digits[i].textContent = String(n).padStart(2, '0'); });
+    };
+    notice.showModal();
+    const timer = setInterval(tick, 1000);
+    notice.addEventListener('close', () => clearInterval(timer), {once:true});
+    tick();
   },
 
   showWelcomeAnimation(name, role = '', designation = '') {
